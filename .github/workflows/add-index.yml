@@ -1,0 +1,42 @@
+name: Add index
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  add-index:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Download index.html
+        run: curl -fsSL https://comply-spaza-helper-asgv3h.freebuff.site/ -o index.html
+
+      - name: Verify hash
+        run: |
+          HASH=$(sha256sum index.html | cut -d' ' -f1)
+          echo "SHA-256: $HASH"
+          case "$HASH" in
+            c9061490*c46618) echo "Hash OK" ;;
+            *) echo "Hash mismatch"; exit 1 ;;
+          esac
+
+      - name: Commit and push index.html
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          if git diff --cached --quiet; then
+            echo "No changes to commit"
+          else
+            git commit -m "Add COMPLY index.html"
+            git push origin main
+          fi
