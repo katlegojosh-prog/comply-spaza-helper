@@ -1,0 +1,1409 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B1F3A">
+<meta name="color-scheme" content="light">
+<meta name="description" content="COMPLY helps spaza shop owners in Limpopo prepare their permits and funding papers. Works offline.">
+<title>COMPLY — Spaza compliance helper</title>
+<link rel="icon" href="data:,">
+<style>
+:root{
+  --navy:#0B1F3A;
+  --navy-2:#16345C;
+  --green:#1E9E57;
+  --green-dark:#157A42;
+  --green-ink:#145C33;
+  --green-tint:#E7F5EE;
+  --amber:#D98A00;
+  --amber-ink:#7C5200;
+  --amber-tint:#FDF1D8;
+  --red:#C62828;
+  --red-dark:#A32020;
+  --red-tint:#FCEAEA;
+  --bg:#F3F6FA;
+  --card:#FFFFFF;
+  --line:#D9E1EC;
+  --text:#12243D;
+  --muted:#5A6B82;
+  --radius:18px;
+}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{
+  margin:0;
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  font-size:17px;
+  line-height:1.45;
+  color:var(--text);
+  background:var(--bg);
+  -webkit-tap-highlight-color:transparent;
+  overflow-x:hidden;
+}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+h1,h2,h3,p,ol{margin:0}
+svg{display:block}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+:where(button,input,select):focus-visible{outline:3px solid var(--green);outline-offset:2px}
+
+/* ---------- App bar ---------- */
+.appbar{
+  position:sticky;top:0;z-index:30;
+  background:var(--navy);color:#fff;
+  padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  border-bottom:3px solid var(--green);
+}
+.brand{display:flex;align-items:center;gap:9px;min-width:0}
+.logo{width:34px;height:34px;border-radius:10px;background:#fff;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.logo svg{width:23px;height:23px}
+.brand-text{min-width:0}
+.brand-name{display:block;font-size:20px;font-weight:800;letter-spacing:.07em;line-height:1.1}
+.brand-sub{display:block;font-size:11px;color:#B9C7DC;line-height:1.25;white-space:nowrap}
+.appbar-tag{font-size:11.5px;font-weight:700;color:#fff;background:rgba(255,255,255,.13);padding:6px 9px;border-radius:999px;white-space:nowrap;flex:none}
+
+/* ---------- Layout ---------- */
+.wrap{max-width:560px;margin:0 auto;padding:16px 14px calc(112px + env(safe-area-inset-bottom,0px))}
+.view-title{font-size:25px;font-weight:800;color:var(--navy);line-height:1.15;letter-spacing:-.01em;margin-bottom:3px}
+.kicker{font-size:12px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--green-dark);margin-bottom:3px}
+body.hide-sep .sep{display:none !important}
+.lead{font-size:15px;color:var(--muted);margin-bottom:14px;line-height:1.45}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:14px;box-shadow:0 1px 2px rgba(11,31,58,.05)}
+.section-title{font-size:17px;font-weight:800;color:var(--navy);margin-bottom:4px}
+.card-sub{font-size:14px;color:var(--muted);line-height:1.45;margin-bottom:12px}
+.card-sub + .card-sub{margin-top:-4px}
+
+/* ---------- Buttons ---------- */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  min-height:52px;padding:12px 16px;border-radius:14px;
+  border:2px solid transparent;background:#fff;color:var(--navy);
+  font-size:16px;font-weight:700;line-height:1.2;text-align:center;
+  text-decoration:none;transition:background .15s,border-color .15s,transform .05s;
+}
+.btn:active{transform:scale(.985)}
+.btn-primary{background:var(--navy);color:#fff}
+.btn-primary:active{background:#081729}
+.btn-secondary{background:#fff;border-color:#B9C6D8;color:var(--navy)}
+.btn-secondary:active{background:#EEF3F9}
+.btn-green{background:var(--green);color:#fff}
+.btn-danger{background:#fff;border-color:var(--red);color:var(--red-dark)}
+.btn-small{min-height:46px;padding:8px 14px;font-size:14.5px;border-radius:12px}
+.btn-block{display:flex;width:100%}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap}
+.btn-row .btn{flex:1 1 130px}
+.link-btn{background:none;border:0;padding:4px 2px;color:var(--green-dark);font-weight:800;text-decoration:underline;font-size:14px;min-height:32px}
+
+/* ---------- Start card (empty state) ---------- */
+.start-card{border-color:#BFD3EA;background:#F7FAFE}
+.start-card h3{font-size:19px;font-weight:800;color:var(--navy);margin-bottom:4px}
+.start-lead{font-size:14.5px;color:var(--muted);margin-bottom:12px}
+.start-steps{list-style:none;padding:0;margin:0 0 14px;display:flex;flex-direction:column;gap:10px}
+.start-steps li{display:flex;gap:10px;align-items:flex-start}
+.step-n{flex:none;width:28px;height:28px;border-radius:50%;background:var(--navy);color:#fff;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.start-steps strong{display:block;font-size:15.5px;color:var(--navy);line-height:1.3}
+.start-steps span:not(.step-n){display:block;font-size:14px;color:var(--muted);line-height:1.4}
+
+/* ---------- Home score card ---------- */
+.score-card{padding:16px 14px}
+.score-top{display:flex;align-items:center;gap:12px}
+.ring-wrap{position:relative;width:clamp(104px,33vw,128px);height:clamp(104px,33vw,128px);flex:none}
+.ring{width:100%;height:100%}
+.ring-track{fill:none;stroke:#E2E9F2;stroke-width:11}
+.ring-bar{fill:none;stroke:var(--green);stroke-width:11;stroke-linecap:round;transition:stroke-dashoffset .5s ease,stroke .3s ease}
+.ring-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05}
+#scorePct{font-size:27px;font-weight:800;color:var(--navy);letter-spacing:-.02em}
+.ring-center small{font-size:10.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.light-col{flex:1;display:flex;align-items:center;gap:10px;min-width:0}
+.traffic{display:flex;flex-direction:column;gap:4px;background:var(--navy);border-radius:12px;padding:5px;flex:none}
+.lamp{width:18px;height:18px;border-radius:50%;background:#3B4D66;display:block}
+.traffic[data-level="red"] .lamp.red{background:#E53935;box-shadow:0 0 8px rgba(229,57,53,.85)}
+.traffic[data-level="amber"] .lamp.amber{background:#E59A1A;box-shadow:0 0 8px rgba(229,154,26,.85)}
+.traffic[data-level="green"] .lamp.green{background:#22B263;box-shadow:0 0 8px rgba(34,178,99,.85)}
+.level-text{min-width:0}
+.level-label{font-size:19px;font-weight:800;line-height:1.15;color:var(--red)}
+.score-card[data-level="red"] .level-label{color:var(--red)}
+.score-card[data-level="amber"] .level-label{color:var(--amber-ink)}
+.score-card[data-level="green"] .level-label{color:var(--green-dark)}
+.count-label{font-size:13px;font-weight:700;color:var(--muted);margin-top:3px;line-height:1.3}
+
+.ticks{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:14px}
+.tick-chip{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;line-height:1.2;padding:7px 8px;border-radius:11px;background:var(--bg);border:1px solid var(--line);min-width:0;color:var(--text)}
+.tick-ico{width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;flex:none;border:2px solid #B7C5D8;background:#fff}
+.tick-label{min-width:0;overflow-wrap:anywhere}
+.tick-chip.done{background:var(--green-tint);border-color:#BFE3CF;color:var(--green-ink)}
+.tick-chip.done .tick-ico{background:var(--green);border-color:var(--green)}
+.tick-chip.overdue{background:var(--red-tint);border-color:#F2C4C4;color:var(--red-dark)}
+.tick-chip.overdue .tick-ico{background:var(--red);border-color:var(--red)}
+.next-expiry{margin-top:13px;padding:11px 12px;border-radius:12px;background:var(--bg);font-size:14px;font-weight:600;line-height:1.45;display:flex;flex-direction:column;gap:6px}
+.next-expiry .overdue-line{color:var(--red-dark);font-weight:700}
+.next-expiry strong{color:var(--navy)}
+
+.step-card{border-left:5px solid var(--navy);padding:14px 15px}
+.step-card[data-level="green"]{border-left-color:var(--green)}
+.step-card[data-level="amber"]{border-left-color:var(--amber)}
+.step-card[data-level="red"]{border-left-color:var(--red)}
+.step-card h3{font-size:15px;font-weight:800;color:var(--navy);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+.step-card p{font-size:15.5px;line-height:1.45}
+.step-card .btn-row{margin-top:12px}
+.score-note{font-size:13px;color:var(--muted);line-height:1.45;margin:0 2px 14px}
+.disclaimer{font-size:13px;line-height:1.5;color:#3F5068;background:#E9EEF6;border:1px solid #D2DCEA;border-radius:14px;padding:12px 13px;margin-top:6px}
+
+/* ---------- Checklist ---------- */
+.check-summary{font-size:14px;font-weight:700;color:var(--navy);background:#E9EEF6;border-radius:12px;padding:9px 12px;margin-bottom:14px;line-height:1.4}
+.doc-card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:15px;margin-bottom:14px;box-shadow:0 1px 2px rgba(11,31,58,.05)}
+.doc-card.is-overdue{border-color:#EAB5B5;box-shadow:0 0 0 1px #F3CDCD}
+.doc-head{display:flex;gap:10px;align-items:flex-start;margin-bottom:8px}
+.doc-num{flex:none;width:32px;height:32px;border-radius:10px;background:var(--navy);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:15.5px;margin-top:1px}
+.doc-card.funding .doc-num{background:var(--navy-2)}
+.doc-head-main{min-width:0;flex:1}
+.doc-title{font-size:17px;font-weight:800;color:var(--navy);line-height:1.25;margin-bottom:6px;overflow-wrap:anywhere}
+.badges{display:flex;flex-wrap:wrap;gap:6px}
+.badge{display:inline-flex;align-items:center;font-size:11.5px;font-weight:800;padding:3px 9px;border-radius:999px;letter-spacing:.02em;white-space:nowrap}
+.badge.core{background:#E9EEF6;color:var(--navy)}
+.badge.fund{background:var(--amber-tint);color:var(--amber-ink)}
+.badge.eff-missing{background:#EEF1F6;color:#4A5A70}
+.badge.eff-have{background:var(--green-tint);color:var(--green-ink)}
+.badge.eff-expiring{background:var(--amber-tint);color:var(--amber-ink)}
+.badge.eff-expired{background:var(--red-tint);color:var(--red-dark)}
+.doc-what,.doc-who{font-size:14px;color:#33465E;line-height:1.45;margin-bottom:5px}
+.doc-who{margin-bottom:12px}
+.doc-what strong,.doc-who strong{color:var(--navy);font-weight:800}
+.status-group{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.status-btn{min-height:48px;padding:6px 4px;border-radius:12px;border:2px solid var(--line);background:#fff;color:var(--text);font-size:13.5px;font-weight:700;line-height:1.15}
+.status-btn[aria-pressed="true"][data-status="missing"]{background:#E7ECF3;border-color:var(--navy);color:var(--navy)}
+.status-btn[aria-pressed="true"][data-status="have"]{background:var(--green-tint);border-color:var(--green);color:var(--green-ink)}
+.status-btn[aria-pressed="true"][data-status="expiring"]{background:var(--amber-tint);border-color:var(--amber);color:var(--amber-ink)}
+.field{margin-top:12px}
+.field label{display:block;font-size:14px;font-weight:700;color:var(--navy);margin-bottom:5px;line-height:1.3}
+.opt{font-weight:500;color:var(--muted);font-size:12.5px}
+input[type="text"],input[type="tel"],input[type="date"],select{
+  display:block;width:100%;min-width:0;min-height:50px;padding:10px 12px;
+  font-size:16px;background:#fff;border:2px solid #C3CFDF;border-radius:12px;color:var(--text);
+}
+input[type="date"]{-webkit-appearance:none;appearance:none}
+input::placeholder{color:#8193A9;opacity:1}
+input:focus,select:focus{border-color:var(--navy);outline:none;box-shadow:0 0 0 3px rgba(30,158,87,.28)}
+input.invalid{border-color:var(--red)}
+.help{font-size:12.5px;color:var(--muted);line-height:1.4;margin-top:4px}
+.help.warn-note{color:var(--amber-ink);font-weight:600}
+.err{font-size:13px;color:var(--red-dark);font-weight:700;line-height:1.4;margin-top:4px}
+.overdue-note{font-size:13px;color:var(--red-dark);font-weight:700;line-height:1.4;margin-top:4px}
+
+/* ---------- Funding ---------- */
+.fund-summary{display:flex;align-items:center;gap:13px;padding:14px 15px}
+.fund-big{flex:none;font-size:24px;font-weight:800;color:var(--navy);line-height:1.05;text-align:center;background:#E9EEF6;border-radius:14px;padding:10px 12px;min-width:92px}
+.fund-big small{display:block;font-size:10.5px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-top:2px}
+.fund-summary-main{min-width:0}
+.fund-summary-title{font-size:15px;font-weight:800;color:var(--navy);line-height:1.25}
+#fundSummaryText{font-size:13px;color:var(--muted);line-height:1.4;margin-top:3px}
+#fundListCard{padding:4px 15px}
+.fund-row{display:flex;gap:10px;align-items:flex-start;padding:13px 0;border-bottom:1px solid var(--line)}
+.fund-row:last-child{border-bottom:0}
+.f-ico{flex:none;width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;margin-top:1px;border:2px solid #C3CFDF;background:#fff}
+.fund-row[data-status="ready"] .f-ico{background:var(--green);border-color:var(--green)}
+.fund-row[data-status="optional"] .f-ico{background:var(--amber-tint);border-color:var(--amber)}
+.fund-row[data-status="optional"] .f-ico::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--amber)}
+.fund-row[data-status="missing"] .f-ico::after{content:"";width:8px;height:2px;border-radius:1px;background:#C3CFDF}
+.fund-main{min-width:0;flex:1}
+.fund-title{font-size:15px;font-weight:800;color:var(--navy);line-height:1.3;overflow-wrap:anywhere}
+.pill{display:inline-flex;align-items:center;font-size:11.5px;font-weight:800;padding:2px 9px;border-radius:999px;margin-left:4px;white-space:nowrap;vertical-align:2px}
+.pill.ready{background:var(--green-tint);color:var(--green-ink)}
+.pill.missing{background:var(--red-tint);color:var(--red-dark)}
+.pill.optional{background:var(--amber-tint);color:var(--amber-ink)}
+.fund-hint{font-size:13px;color:var(--muted);line-height:1.4;margin-top:3px}
+.fund-toggle{margin-top:8px;border-color:#B9C6D8;background:#fff;color:var(--navy)}
+.fund-toggle.btn-green{border-color:var(--green);background:var(--green);color:#fff}
+.fund-note{font-size:14px;color:var(--text);line-height:1.45;margin:0 2px 12px;padding:11px 13px;background:#fff;border:1px solid var(--line);border-radius:14px}
+.fund-note strong{color:var(--navy)}
+
+/* ---------- Reminders ---------- */
+.info-banner{display:flex;gap:9px;align-items:flex-start;background:#E9EEF6;border:1px solid #C9D5E6;border-radius:14px;padding:12px 13px;font-size:14px;font-weight:600;color:var(--navy);margin-bottom:14px;line-height:1.45}
+.info-banner svg{flex:none;width:20px;height:20px;margin-top:1px;color:var(--navy)}
+.info-banner strong{font-weight:800}
+.rem-row{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 1px 2px rgba(11,31,58,.05)}
+.rem-row[data-band="overdue"]{border-color:#EAB5B5}
+.rem-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.band-pill{font-size:12px;font-weight:800;padding:4px 10px;border-radius:999px;letter-spacing:.02em;white-space:nowrap}
+.band-overdue{background:var(--red);color:#fff}
+.band-1{background:var(--red-tint);color:var(--red-dark)}
+.band-7{background:var(--amber-tint);color:var(--amber-ink)}
+.band-30{background:#E9EEF6;color:var(--navy)}
+.band-later{background:#EEF1F6;color:#4A5A70}
+.rem-date{font-size:13px;font-weight:700;color:var(--muted);white-space:nowrap}
+.rem-name{font-size:15.5px;font-weight:800;color:var(--navy);line-height:1.3;overflow-wrap:anywhere}
+.rem-detail{font-size:13.5px;color:var(--muted);margin:3px 0 10px;font-weight:600;line-height:1.4}
+.rem-copied{margin-top:10px;font-size:13.5px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-weight:600;color:var(--text);line-height:1.45;word-break:break-word;user-select:all}
+.empty{text-align:center;padding:24px 16px}
+.empty h3{font-size:18px;font-weight:800;color:var(--navy);margin-bottom:6px}
+.empty p{font-size:14.5px;color:var(--muted);line-height:1.45;margin-bottom:14px}
+
+/* ---------- Settings ---------- */
+.backup-warn{display:flex;gap:8px;align-items:flex-start;background:var(--amber-tint);border:1px solid #F0D49A;color:var(--amber-ink);border-radius:12px;padding:10px 12px;font-size:13.5px;font-weight:700;margin-bottom:12px;line-height:1.4}
+.backup-warn span:first-child{flex:none;width:20px;height:20px;border-radius:50%;background:var(--amber);color:#fff;font-weight:800;display:inline-flex;align-items:center;justify-content:center;font-size:12px;margin-top:1px}
+.last-backup{font-size:13px;color:var(--muted);margin-top:9px;font-weight:600}
+
+/* ---------- Tab bar ---------- */
+.tabbar{
+  position:fixed;left:0;right:0;bottom:0;z-index:40;background:#fff;
+  border-top:1px solid var(--line);box-shadow:0 -2px 12px rgba(11,31,58,.07);
+  padding-bottom:env(safe-area-inset-bottom,0px);display:flex;justify-content:center;
+}
+.tabbar-inner{display:flex;width:100%;max-width:560px}
+.tab{
+  flex:1 1 0;min-width:0;min-height:64px;border:0;background:transparent;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  padding:7px 1px 6px;color:#5A6B82;font-size:11px;font-weight:700;line-height:1.1;position:relative;
+}
+.tab svg{width:23px;height:23px;flex:none}
+.tab span{white-space:nowrap}
+.tab[aria-current="page"]{color:var(--navy);font-weight:800}
+.tab[aria-current="page"]::before{content:"";position:absolute;top:0;left:20%;right:20%;height:3px;border-radius:0 0 4px 4px;background:var(--green)}
+
+/* ---------- Toast ---------- */
+.toast{
+  position:fixed;left:50%;bottom:calc(82px + env(safe-area-inset-bottom,0px));transform:translate(-50%,8px);
+  background:var(--navy);color:#fff;font-size:14px;font-weight:650;line-height:1.35;text-align:center;
+  padding:11px 16px;border-radius:12px;max-width:calc(100vw - 32px);width:max-content;
+  z-index:60;opacity:0;visibility:hidden;transition:opacity .2s,transform .2s,visibility .2s;
+  box-shadow:0 8px 24px rgba(11,31,58,.28);pointer-events:none;
+}
+.toast.show{opacity:1;visibility:visible;transform:translate(-50%,0)}
+
+/* ---------- Modal ---------- */
+.modal-backdrop{position:fixed;inset:0;z-index:70;background:rgba(11,31,58,.58);display:flex;align-items:flex-end;justify-content:center;padding:10px}
+.modal{background:#fff;border-radius:20px;padding:20px 18px 18px;width:100%;max-width:480px;max-height:88vh;overflow:auto;box-shadow:0 -8px 30px rgba(0,0,0,.22)}
+.modal-ico{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;margin-bottom:10px}
+.modal-ico.warn{background:var(--amber-tint);color:var(--amber-ink);border:2px solid var(--amber)}
+.modal-ico.danger{background:var(--red-tint);color:var(--red-dark);border:2px solid var(--red)}
+.modal h2{font-size:20px;font-weight:800;color:var(--navy);line-height:1.2;margin-bottom:8px}
+.modal p{font-size:14.5px;line-height:1.5;color:var(--text);margin-bottom:8px}
+.modal p strong{color:var(--navy)}
+.modal-actions{display:flex;flex-direction:column;gap:9px;margin-top:14px}
+
+/* ---------- Small screens ---------- */
+@media (max-width:359px){
+  .wrap{padding-left:11px;padding-right:11px}
+  .appbar{padding-left:11px;padding-right:11px}
+  .card{padding:13px}
+  .doc-card{padding:13px}
+  .score-card{padding:14px 12px}
+  .view-title{font-size:23px}
+  .tab{font-size:10.5px}
+  .level-label{font-size:17.5px}
+  .fund-big{min-width:80px;font-size:22px;padding:9px 9px}
+  #fundListCard{padding:2px 12px}
+  .btn{padding-left:12px;padding-right:12px}
+  .appbar-tag{display:none}
+}
+@media (min-width:480px){
+  .ticks{grid-template-columns:1fr 1fr 1fr}
+  .modal-backdrop{align-items:center}
+}
+</style>
+</head>
+<body>
+
+<header class="appbar">
+  <div class="brand">
+    <span class="logo" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M4.5 12.8l5 5L19.5 6.5" fill="none" stroke="#1E9E57" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </span>
+    <div class="brand-text">
+      <span class="brand-name">COMPLY</span>
+      <span class="brand-sub">Spaza compliance helper</span>
+    </div>
+  </div>
+  <span class="appbar-tag">Offline</span>
+</header>
+
+<main class="wrap" id="main">
+
+  <!-- ================= HOME ================= -->
+  <section id="view-home" class="view" aria-labelledby="homeTitle">
+    <p class="kicker sep">Legae · Home</p>
+    <h2 class="view-title" id="homeTitle">My shop</h2>
+    <p class="lead" id="homeSub">Polokwane · Limpopo</p>
+
+    <div class="card start-card" id="homeStart" hidden>
+      <h3>Start here</h3>
+      <p class="start-lead">Two short steps to set up COMPLY on this phone. No login. No internet needed.</p>
+      <ol class="start-steps">
+        <li><span class="step-n" aria-hidden="true">1</span><div><strong>Open Settings</strong><span>Add your shop name and municipality.</span></div></li>
+        <li><span class="step-n" aria-hidden="true">2</span><div><strong>Open Checklist</strong><span>Tick the papers you have. Your score shows here.</span></div></li>
+      </ol>
+      <div class="btn-row">
+        <button type="button" class="btn btn-primary" data-goto="settings">Open Settings</button>
+        <button type="button" class="btn btn-secondary" data-goto="checklist">Open Checklist</button>
+      </div>
+    </div>
+
+    <div class="card score-card" id="scoreCard" data-level="red">
+      <div class="score-top">
+        <div class="ring-wrap">
+          <svg viewBox="0 0 120 120" class="ring" role="img" aria-labelledby="ringTitle">
+            <title id="ringTitle">Core document score</title>
+            <circle cx="60" cy="60" r="50" class="ring-track"/>
+            <circle cx="60" cy="60" r="50" class="ring-bar" id="ringBar" transform="rotate(-90 60 60)"/>
+          </svg>
+          <div class="ring-center"><span id="scorePct">0%</span><small>of 6 core</small></div>
+        </div>
+        <div class="light-col">
+          <div class="traffic" id="traffic" data-level="red" role="img" aria-label="Traffic light: red">
+            <span class="lamp red"></span><span class="lamp amber"></span><span class="lamp green"></span>
+          </div>
+          <div class="level-text">
+            <div class="level-label" id="levelLabel">Not ready yet</div>
+            <div class="count-label" id="countLabel">0 of 6 core documents done</div>
+          </div>
+        </div>
+      </div>
+      <div class="ticks" id="coreTicks"></div>
+      <div class="next-expiry" id="nextExpiry"></div>
+    </div>
+
+    <div class="card step-card" id="nextStepCard" data-level="red"></div>
+
+    <p class="score-note">The score counts only the 6 core papers. CIPC and bank proof are for funding and do not change the score.</p>
+    <p class="sr-only" id="srStatus" role="status" aria-live="polite"></p>
+
+    <p class="disclaimer" id="homeDisclaimer">COMPLY gives information to help you prepare. It is not legal advice and it is for information only. Check with your municipality, SARS or the fund office. They make the final decision.</p>
+  </section>
+
+  <!-- ================= CHECKLIST ================= -->
+  <section id="view-checklist" class="view" aria-labelledby="checkTitle" hidden>
+    <p class="kicker sep">Dithokumente · Checklist</p>
+    <h2 class="view-title" id="checkTitle">Checklist</h2>
+    <p class="lead">Tick what you have for each paper. Items 1 to 6 count for your score. Items 7 and 8 are for funding only.</p>
+    <p class="check-summary" id="checkSummary"></p>
+    <div id="checklist"></div>
+  </section>
+
+  <!-- ================= FUNDING ================= -->
+  <section id="view-funding" class="view" aria-labelledby="fundTitle" hidden>
+    <p class="kicker sep">Thuso ya tjhelete · Funding</p>
+    <h2 class="view-title" id="fundTitle">Funding readiness</h2>
+    <p class="lead">Papers that the Spaza Shop Support Fund usually asks for. Tick what is ready. See what is still missing.</p>
+
+    <div class="card fund-summary">
+      <div class="fund-big"><span id="fundReadyCount">0 of 9</span><small>ready</small></div>
+      <div class="fund-summary-main">
+        <div class="fund-summary-title">Fund documents</div>
+        <p id="fundSummaryText">CIPC is optional and only needed above R80 000.</p>
+      </div>
+    </div>
+
+    <div class="card" id="fundListCard"><div id="fundList"></div></div>
+
+    <p class="fund-note">This app only helps you prepare. <strong>No application is sent from COMPLY.</strong> There is no apply button. The fund office makes the final decision.</p>
+
+    <p class="disclaimer" id="fundDisclaimer">COMPLY gives information to help you prepare. It is not legal advice and it is for information only. Check with your municipality, SARS or the fund office. They make the final decision.</p>
+  </section>
+
+  <!-- ================= REMINDERS ================= -->
+  <section id="view-reminders" class="view" aria-labelledby="remTitle" hidden>
+    <p class="kicker sep">Dikgopotso · Reminders</p>
+    <h2 class="view-title" id="remTitle">Reminders</h2>
+    <div class="info-banner">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5.5"/><path d="M12 7.6v.2"/></svg>
+      <p>Reminders show when you open COMPLY. There are no push messages. <strong>Open the app every week</strong> to check your dates.</p>
+    </div>
+    <div id="reminderList"></div>
+  </section>
+
+  <!-- ================= SETTINGS ================= -->
+  <section id="view-settings" class="view" aria-labelledby="setTitle" hidden>
+    <p class="kicker sep">Dipeakanyo · Settings</p>
+    <h2 class="view-title" id="setTitle">Settings</h2>
+    <p class="lead">Your shop details and your backup. Everything stays on this phone.</p>
+
+    <div class="card">
+      <h3 class="section-title">Shop profile</h3>
+      <p class="card-sub">Saved on this phone only. No login and no internet needed.</p>
+      <div class="field">
+        <label for="shopName">Shop name</label>
+        <input id="shopName" type="text" maxlength="80" autocomplete="off" placeholder="e.g. Thabo Spaza">
+      </div>
+      <div class="field">
+        <label for="municipality">Municipality</label>
+        <input id="municipality" type="text" maxlength="80" autocomplete="off" placeholder="Polokwane">
+      </div>
+      <div class="field">
+        <label for="phone">Shop phone <span class="opt">(optional)</span></label>
+        <input id="phone" type="tel" inputmode="tel" maxlength="30" autocomplete="off" placeholder="e.g. 015 123 4567">
+      </div>
+      <div class="field">
+        <label for="language">Language</label>
+        <select id="language">
+          <option value="both">English + Sepedi key words</option>
+          <option value="en">English only</option>
+        </select>
+        <p class="help">Labels stay in simple English. Sepedi key words help, like Dithokumente (documents). Legal words stay in English.</p>
+      </div>
+      <button type="button" class="btn btn-primary btn-block" id="saveShopBtn">Save shop details</button>
+    </div>
+
+    <div class="card">
+      <h3 class="section-title">Backup</h3>
+      <p class="card-sub">Export a JSON file with all your COMPLY data. Keep it safe or send it to yourself.</p>
+      <div class="backup-warn" id="backupWarn">
+        <span aria-hidden="true">!</span>
+        <span>You have no backup yet. Export your data so you do not lose it.</span>
+      </div>
+      <button type="button" class="btn btn-secondary btn-block" id="exportBtn">Export JSON</button>
+      <p class="last-backup" id="lastBackup">No backup yet.</p>
+    </div>
+
+    <div class="card">
+      <h3 class="section-title">Your privacy</h3>
+      <p class="card-sub">COMPLY never asks for an ID number, a password or bank details. It does not store photos. It does not send anything to the internet.</p>
+      <p class="card-sub">In a note, write only a reference, like a permit number. Do not write personal numbers.</p>
+    </div>
+
+    <div class="card">
+      <h3 class="section-title">Clear all data</h3>
+      <p class="card-sub">This deletes your shop details, checklist, funding ticks and reminders on this phone.</p>
+      <button type="button" class="btn btn-danger btn-block" id="clearBtn">Clear all data</button>
+    </div>
+  </section>
+
+</main>
+
+<nav class="tabbar" aria-label="Main navigation">
+  <div class="tabbar-inner">
+    <button type="button" class="tab" data-nav="home" aria-current="page">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg>
+      <span>Home</span>
+    </button>
+    <button type="button" class="tab" data-nav="checklist">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h8l4 4v14H7z"/><path d="M15 3v4h4"/><path d="M9.5 13.5l2 2 3.5-4"/></svg>
+      <span>Checklist</span>
+    </button>
+    <button type="button" class="tab" data-nav="funding">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.6v.1"/><path d="M18 14.4v.1"/></svg>
+      <span>Funding</span>
+    </button>
+    <button type="button" class="tab" data-nav="reminders">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0112 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 004 0"/></svg>
+      <span>Reminders</span>
+    </button>
+    <button type="button" class="tab" data-nav="settings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9"/><path d="M18 7h2"/><path d="M4 17h2"/><path d="M10 17h10"/><circle cx="15.5" cy="7" r="2.2"/><circle cx="8" cy="17" r="2.2"/></svg>
+      <span>Settings</span>
+    </button>
+  </div>
+</nav>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<div class="modal-backdrop" id="modal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" id="modalBox"></div>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+/* =========================================================
+   COMPLY V1 — single file, offline, localStorage key "comply"
+   No network calls. No libraries. No login.
+   ========================================================= */
+
+var KEY = 'comply';
+var STORE_VERSION = 1;
+var RING_C = 2 * Math.PI * 50;
+
+var ITEMS = [
+  {
+    id:'permit', num:1, core:true, short:'Trading permit',
+    name:'Municipal trading permit / business licence',
+    what:'The paper from your municipality that says your shop may trade. The law is the Businesses Act 71 of 1991 and municipal by-laws. Spaza registration is not the same as a licence.',
+    who:'Your municipality (not a councillor).',
+    next:'Apply for your trading permit or business licence at your municipality. Ask at the municipal offices, not a councillor.'
+  },
+  {
+    id:'coa', num:2, core:true, short:'CoA (food)',
+    name:'Certificate of Acceptability (CoA) for food premises',
+    what:'The Certificate of Acceptability (CoA) for food premises under R638. Any shop that handles food needs a valid CoA. An environmental health officer inspects. Display it in the shop. It must show the correct shop name and address. It cannot be transferred.',
+    who:'Municipal environmental health office.',
+    next:'Book a premises inspection with the municipal environmental health office for your Certificate of Acceptability (CoA).'
+  },
+  {
+    id:'training', num:3, core:true, short:'Food training',
+    name:'Food handling training for staff',
+    what:'Food handling and hygiene training for the people who handle food. R638 says the person in charge must make sure food handlers are trained. Keep a short course certificate for each person.',
+    who:'A training provider (accredited). R638 sets the rule.',
+    next:'Book food handling training for the people who handle food. Keep a certificate for each person.'
+  },
+  {
+    id:'sars', num:4, core:true, short:'SARS tax',
+    name:'SARS tax registration',
+    what:'Registration with SARS for tax. It is needed for the Spaza Shop Support Fund. There is a 6-month grace period to finish. VAT is only for shops with high turnover. Ask SARS if you are not sure.',
+    who:'SARS (South African Revenue Service).',
+    next:'Register for tax with SARS. Ask about the 6-month grace period for the fund.'
+  },
+  {
+    id:'zoning', num:5, core:true, short:'Zoning / lease',
+    name:'Zoning / building plans / lease or owner permission letter',
+    what:'Papers that show your shop is allowed on the site: a zoning certificate or proof that you applied, building plans, and a lease or permission letter from the owner if you rent.',
+    who:'Your municipality. If you rent, the lease or permission letter comes from the property owner.',
+    next:'Ask your municipality for a zoning certificate or proof of application. If you rent, get the lease or a permission letter from the owner.'
+  },
+  {
+    id:'fire', num:6, core:true, short:'Fire safety',
+    name:'Fire safety at the shop',
+    what:'Fire safety at the shop, like safe wiring, a clear exit and a fire extinguisher where needed. The municipality checks this during the premises inspection. You do not buy a separate fire certificate for this checklist.',
+    who:'Your municipality (checked during the premises inspection).',
+    next:'Check fire safety at the shop. The municipality checks this during the premises inspection.'
+  },
+  {
+    id:'cipc', num:7, core:false, short:'CIPC (optional)',
+    name:'CIPC company registration',
+    badge:'Funding only · optional',
+    what:'CIPC company registration. This is optional. It is only needed if funding above R80 000 is granted. You then have 6 months to register.',
+    who:'CIPC (Companies and Intellectual Property Commission).'
+  },
+  {
+    id:'bank', num:8, core:false, short:'Bank proof',
+    name:'Business bank account proof',
+    badge:'Funding only',
+    what:'A letter or paper from the bank that shows the business bank account. The Spaza Shop Support Fund asks for it. Do not type bank details in this app.',
+    who:'Your bank.'
+  }
+];
+var CORE = ITEMS.filter(function(i){ return i.core; });
+var CORE_BY_ID = {};
+CORE.forEach(function(i){ CORE_BY_ID[i.id] = i; });
+
+var FUND_DOCS = [
+  { id:'f_id', title:'Certified copy of SA ID', own:'f_id',
+    hint:'A copy stamped at a police station or by a commissioner of oaths. Do not type your ID number in this app.' },
+  { id:'f_biz', title:'Business registration documents', own:'f_biz',
+    hint:'Your business or trading papers. Tap I have it when this paper is ready.' },
+  { id:'f_addr', title:'Proof of business address', item:'zoning',
+    hint:'A lease, a municipal letter or a paper that shows the shop address. Ready when item 5 in your checklist is done.' },
+  { id:'f_trade', title:'Proof that the shop is trading', item:'permit',
+    hint:'A paper that shows the shop is open and selling, like your municipal permit. Ready when item 1 in your checklist is done.' },
+  { id:'f_bank', title:'Bank account confirmation', item:'bank',
+    hint:'A letter from the bank that shows the business account. Do not type bank details here. Ready when item 8 is done.' },
+  { id:'f_permit', title:'Municipal business permit', item:'permit',
+    hint:'From your municipality. Ready when item 1 in your checklist is done.' },
+  { id:'f_cipc', title:'CIPC company registration', item:'cipc', optional:true,
+    hint:'Optional. Only needed if funding above R80 000 is granted. You then have 6 months to register. Ready when item 7 is done.' },
+  { id:'f_sars', title:'SARS tax registration', item:'sars',
+    hint:'SARS registration or proof that you asked for the 6-month grace period. Ready when item 4 is done.' },
+  { id:'f_lease', title:'Lease or owner permission letter (if you rent)', item:'zoning',
+    hint:'Only if you rent the shop. Ready when item 5 in your checklist is done.' }
+];
+
+var BANDS = { overdue:'Overdue', '1':'1 day', '7':'7 days', '30':'30 days', later:'Later' };
+var EFF_TEXT = { missing:'Missing', have:'Have it', expiring:'Expiring soon', expired:'Expired' };
+
+/* ---------------- helpers ---------------- */
+function $(sel, root){ return (root || document).querySelector(sel); }
+function $$(sel, root){ return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+function esc(s){
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+    return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c];
+  });
+}
+function pad2(n){ return (n < 10 ? '0' : '') + n; }
+function str(v){ return typeof v === 'string' ? v : (v == null ? '' : String(v)); }
+
+function todayISO(){
+  var d = new Date();
+  return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+}
+function dateParts(s){
+  if(typeof s !== 'string') return null;
+  var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s.trim());
+  if(!m) return null;
+  return { y:+m[1], m:+m[2], d:+m[3] };
+}
+function isValidDate(s){
+  var p = dateParts(s);
+  if(!p) return false;
+  if(p.y < 1900 || p.y > 2200) return false;
+  var dt = new Date(p.y, p.m - 1, p.d);
+  return dt.getFullYear() === p.y && dt.getMonth() === p.m - 1 && dt.getDate() === p.d;
+}
+function utcMs(p){ return Date.UTC(p.y, p.m - 1, p.d); }
+function dayDiff(fromISO, toISO){
+  var a = dateParts(fromISO), b = dateParts(toISO);
+  if(!a || !b) return null;
+  return Math.round((utcMs(b) - utcMs(a)) / 86400000);
+}
+function bandOf(dl){
+  if(dl < 0) return 'overdue';
+  if(dl <= 1) return '1';
+  if(dl <= 7) return '7';
+  if(dl <= 30) return '30';
+  return 'later';
+}
+function daysText(dl){
+  if(dl < 0) return (-dl) + ' day' + ((-dl) === 1 ? '' : 's') + ' ago';
+  if(dl === 0) return 'today';
+  return dl + ' day' + (dl === 1 ? '' : 's') + ' left';
+}
+
+/* ---------------- state ---------------- */
+function defaultState(){
+  var items = {};
+  ITEMS.forEach(function(it){
+    items[it.id] = { status:'missing', expiry:'', file:'', note:'' };
+  });
+  return {
+    version: STORE_VERSION,
+    shop: { name:'', municipality:'Polokwane', phone:'', lang:'both' },
+    items: items,
+    fund: { f_id:false, f_biz:false },
+    lastBackup: null
+  };
+}
+function looksPrivate(text){
+  var t = str(text);
+  if(/\b(password|paswidi|passcode|pincode|puk|otp)\b/i.test(t)) return true;
+  if(/\bpin\b/i.test(t)) return true;
+  var digits = t.replace(/\D/g, '');
+  // any run of 10 or more digits (ID numbers, bank accounts, card numbers)
+  if(/\d[\d\s-]{8,}\d/.test(t) && digits.length >= 10) return true;
+  return false;
+}
+function sanitizeState(raw){
+  var s = defaultState();
+  if(!raw || typeof raw !== 'object') return s;
+  if(raw.shop && typeof raw.shop === 'object'){
+    s.shop.name = str(raw.shop.name).slice(0, 80);
+    var mun = str(raw.shop.municipality).slice(0, 80);
+    s.shop.municipality = mun || 'Polokwane';
+    s.shop.phone = str(raw.shop.phone).slice(0, 30);
+    s.shop.lang = raw.shop.lang === 'en' ? 'en' : 'both';
+  }
+  if(raw.items && typeof raw.items === 'object'){
+    ITEMS.forEach(function(it){
+      var src = raw.items[it.id];
+      if(!src || typeof src !== 'object') return;
+      var status = (src.status === 'have' || src.status === 'expiring') ? src.status : 'missing';
+      var expiry = str(src.expiry).slice(0, 10);
+      if(expiry && !isValidDate(expiry)) expiry = '';
+      var note = str(src.note).slice(0, 120);
+      if(looksPrivate(note)) note = '';
+      s.items[it.id] = {
+        status: status,
+        expiry: expiry,
+        file: str(src.file).slice(0, 80),
+        note: note
+      };
+    });
+  }
+  if(raw.fund && typeof raw.fund === 'object'){
+    s.fund.f_id = !!raw.fund.f_id;
+    s.fund.f_biz = !!raw.fund.f_biz;
+  }
+  if(typeof raw.lastBackup === 'string' && raw.lastBackup) s.lastBackup = raw.lastBackup;
+  return s;
+}
+function loadState(){
+  try{
+    var raw = localStorage.getItem(KEY);
+    if(!raw) return defaultState();
+    return sanitizeState(JSON.parse(raw));
+  }catch(e){
+    return defaultState();
+  }
+}
+function save(){
+  try{
+    localStorage.setItem(KEY, JSON.stringify(state));
+  }catch(e){
+    toast('Could not save on this phone. Storage may be full or blocked.');
+  }
+}
+var state = loadState();
+
+/* ---------------- scoring ---------------- */
+function itemState(id){
+  var it = state.items[id] || { status:'missing', expiry:'' };
+  var exp = (it.expiry && isValidDate(it.expiry)) ? it.expiry : '';
+  if(it.status === 'missing'){
+    return { eff:'missing', done:false, expiry:'', daysLeft:null, band:null };
+  }
+  if(!exp){
+    return { eff: it.status === 'expiring' ? 'expiring' : 'have', done:true, expiry:'', daysLeft:null, band:null };
+  }
+  var dl = dayDiff(todayISO(), exp);
+  if(dl < 0) return { eff:'expired', done:false, expiry:exp, daysLeft:dl, band:'overdue' };
+  if(dl <= 30 || it.status === 'expiring') return { eff:'expiring', done:true, expiry:exp, daysLeft:dl, band:bandOf(dl) };
+  return { eff:'have', done:true, expiry:exp, daysLeft:dl, band:'later' };
+}
+function score(){
+  var done = 0;
+  var infos = {};
+  CORE.forEach(function(it){
+    var st = itemState(it.id);
+    infos[it.id] = st;
+    if(st.done) done++;
+  });
+  var total = CORE.length;
+  var pct = Math.round((done / total) * 100);
+  var level = pct < 40 ? 'red' : (pct < 80 ? 'amber' : 'green');
+  return { done:done, total:total, pct:pct, level:level, infos:infos };
+}
+function fundReady(doc){
+  if(doc.own) return !!state.fund[doc.own];
+  return itemState(doc.item).done;
+}
+function isPristine(){
+  if(state.shop.name.trim() || state.shop.phone.trim()) return false;
+  if(state.shop.municipality.trim() !== 'Polokwane') return false;
+  if(state.lastBackup) return false;
+  if(state.fund.f_id || state.fund.f_biz) return false;
+  for(var i = 0; i < ITEMS.length; i++){
+    var it = state.items[ITEMS[i].id];
+    if(it.status !== 'missing' || it.expiry || it.file || it.note) return false;
+  }
+  return true;
+}
+
+/* ---------------- small UI helpers ---------------- */
+var toastTimer = null;
+function toast(msg){
+  var el = $('#toast');
+  if(!el) return;
+  el.textContent = msg;
+  el.classList.add('show');
+  if(toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ el.classList.remove('show'); }, 2800);
+}
+var CHECK_SVG = '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+var BANG_SVG = '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M12 6.5v7" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/><circle cx="12" cy="17.6" r="1.6" fill="#fff"/></svg>';
+
+function levelLabel(level){
+  if(level === 'green') return 'Ready to apply';
+  if(level === 'amber') return 'Almost there';
+  return 'Not ready yet';
+}
+function levelColor(level){
+  if(level === 'green') return '#1E9E57';
+  if(level === 'amber') return '#D98A00';
+  return '#C62828';
+}
+function fmtDateTime(iso){
+  var d = new Date(iso);
+  if(isNaN(d.getTime())) return str(iso);
+  return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+}
+
+/* =========================================================
+   HOME
+   ========================================================= */
+function renderHome(){
+  var sc = score();
+  var shop = state.shop;
+
+  $('#homeTitle').textContent = shop.name.trim() || 'My shop';
+  var mun = shop.municipality.trim() || 'Polokwane';
+  $('#homeSub').textContent = mun + ' · Limpopo';
+
+  $('#homeStart').hidden = !isPristine();
+
+  var card = $('#scoreCard');
+  card.setAttribute('data-level', sc.level);
+  $('#ringBar').style.strokeDashoffset = String(RING_C * (1 - sc.done / sc.total));
+  $('#ringBar').style.stroke = levelColor(sc.level);
+  $('#scorePct').textContent = sc.pct + '%';
+  $('#traffic').setAttribute('data-level', sc.level);
+  $('#traffic').setAttribute('aria-label', 'Traffic light: ' + sc.level + '. ' + levelLabel(sc.level) + '.');
+  $('#levelLabel').textContent = levelLabel(sc.level);
+  $('#countLabel').textContent = sc.done + ' of ' + sc.total + ' core documents done';
+
+  // 6 core ticks
+  $('#coreTicks').innerHTML = CORE.map(function(it){
+    var st = sc.infos[it.id];
+    var cls = st.eff === 'expired' ? 'overdue' : (st.done ? 'done' : 'todo');
+    var stat = st.eff === 'expired' ? 'Expired. Overdue. Counts as not done.' : (st.done ? (st.eff === 'expiring' ? 'Expiring soon' : 'Have it') : 'Missing');
+    var ico = cls === 'done' ? CHECK_SVG : (cls === 'overdue' ? BANG_SVG : '');
+    return '<span class="tick-chip ' + cls + '" data-core="' + it.id + '" title="' + esc(it.short + ': ' + stat) + '">' +
+      '<span class="tick-ico" aria-hidden="true">' + ico + '</span>' +
+      '<span class="tick-label">' + esc(it.short) + '</span>' +
+      '<span class="sr-only">: ' + esc(stat) + '</span></span>';
+  }).join('');
+
+  // next expiry + overdue
+  var dated = [];
+  ITEMS.forEach(function(it){
+    var st = itemState(it.id);
+    if(st.expiry && st.band) dated.push({ it:it, st:st });
+  });
+  var overdue = dated.filter(function(x){ return x.st.band === 'overdue'; }).sort(function(a,b){ return a.st.daysLeft - b.st.daysLeft; });
+  var upcoming = dated.filter(function(x){ return x.st.band !== 'overdue'; }).sort(function(a,b){ return a.st.daysLeft - b.st.daysLeft; });
+  var ex = '';
+  if(overdue.length){
+    var o = overdue[0];
+    ex += '<div class="overdue-line">Overdue: ' + overdue.length + ' document' + (overdue.length > 1 ? 's' : '') + ' (' + esc(o.it.short) + ' expired ' + esc(o.st.expiry) + '). Counts as not done. ' +
+      '<button type="button" class="link-btn" data-goto="reminders">Open Reminders</button></div>';
+  }
+  if(upcoming.length){
+    var nx = upcoming[0];
+    ex += '<div class="next-line"><strong>Next expiry:</strong> ' + esc(nx.it.name) + ' — ' + esc(nx.st.expiry) + ' (' + esc(daysText(nx.st.daysLeft)) + ').</div>';
+  } else if(!overdue.length){
+    ex += '<div class="next-line">No expiry dates yet. Add dates in Checklist to see reminders here.</div>';
+  } else {
+    ex += '<div class="next-line">No other expiry dates yet.</div>';
+  }
+  $('#nextExpiry').innerHTML = ex;
+
+  // next step
+  var step = $('#nextStepCard');
+  step.setAttribute('data-level', sc.level);
+  if(sc.level === 'green' && sc.done === sc.total){
+    step.innerHTML = '<h3>Next step</h3><p>Your 6 core papers are ready. Take your documents to your municipality or the SEDFA office and ask about the Spaza Shop Support Fund. Check the Funding tab too.</p>' +
+      '<div class="btn-row"><button type="button" class="btn btn-small btn-secondary" data-goto="funding">Open Funding list</button></div>';
+  } else {
+    var expiredCore = CORE.filter(function(it){ return sc.infos[it.id].eff === 'expired'; });
+    var missingCore = CORE.filter(function(it){ return sc.infos[it.id].eff === 'missing'; });
+    var text;
+    if(expiredCore.length){
+      var e = expiredCore[0];
+      text = 'Renew your ' + e.name + '. The date on the paper passed on ' + sc.infos[e.id].expiry + ', so it counts as not done.';
+    } else if(missingCore.length){
+      var m = missingCore[0];
+      text = (sc.level === 'green' ? 'Your score is ' + sc.pct + '%, but one core paper is still missing: ' + m.name + '. ' : '') + m.next;
+    } else {
+      text = 'One core paper is expiring soon. Check the date and renew it before it passes.';
+    }
+    step.innerHTML = '<h3>Next step</h3><p>' + esc(text) + '</p>' +
+      '<div class="btn-row"><button type="button" class="btn btn-small btn-secondary" data-goto="checklist">Open Checklist</button></div>';
+  }
+
+  $('#srStatus').textContent = 'Score ' + sc.pct + ' percent. ' + levelLabel(sc.level) + '. ' + sc.done + ' of ' + sc.total + ' core documents done.';
+}
+
+/* =========================================================
+   CHECKLIST
+   ========================================================= */
+function docCardHtml(it){
+  var d = state.items[it.id];
+  var statusBtn = function(value, label){
+    return '<button type="button" class="status-btn" data-status="' + value + '" aria-pressed="' + (d.status === value ? 'true' : 'false') + '">' + label + '</button>';
+  };
+  var badgeHtml = it.core
+    ? '<span class="badge core">Core · counts for score</span>'
+    : '<span class="badge fund">' + esc(it.badge || 'Funding item') + '</span>';
+  return '' +
+  '<article class="doc-card' + (it.core ? '' : ' funding') + '" data-id="' + it.id + '">' +
+    '<div class="doc-head">' +
+      '<span class="doc-num" aria-hidden="true">' + it.num + '</span>' +
+      '<div class="doc-head-main">' +
+        '<h3 class="doc-title">' + esc(it.name) + '</h3>' +
+        '<div class="badges">' + badgeHtml + '<span class="badge eff eff-missing" data-eff>Missing</span></div>' +
+      '</div>' +
+    '</div>' +
+    '<p class="doc-what"><strong>What this is:</strong> ' + esc(it.what) + '</p>' +
+    '<p class="doc-who"><strong>Who issues it:</strong> ' + esc(it.who) + '</p>' +
+    '<div class="status-group" role="group" aria-label="Status for ' + esc(it.name) + '">' +
+      statusBtn('missing', 'Missing') + statusBtn('have', 'Have it') + statusBtn('expiring', 'Expiring soon') +
+    '</div>' +
+    '<div class="field">' +
+      '<label for="exp-' + it.id + '">Expiry date <span class="opt">(only if the paper has a date on it)</span></label>' +
+      '<input type="date" id="exp-' + it.id + '" data-field="expiry" value="' + esc(d.expiry) + '" autocomplete="off">' +
+      '<p class="err date-err" role="alert" hidden></p>' +
+      '<p class="overdue-note" data-overdue-note hidden>This date has passed. Overdue. It counts as not done until you renew it.</p>' +
+    '</div>' +
+    '<div class="field">' +
+      '<label for="file-' + it.id + '">Paper name <span class="opt">(file name only, no upload)</span></label>' +
+      '<input type="text" id="file-' + it.id + '" data-field="file" value="' + esc(d.file) + '" autocomplete="off" placeholder="e.g. ' + esc(it.short) + ' paper 2026">' +
+      '<p class="help">Write the paper name. Keep the paper copy in a safe place.</p>' +
+    '</div>' +
+    '<div class="field">' +
+      '<label for="note-' + it.id + '">Reference note <span class="opt">(optional)</span></label>' +
+      '<input type="text" id="note-' + it.id + '" data-field="note" value="' + esc(d.note) + '" autocomplete="off" placeholder="e.g. Permit no. 123/2026">' +
+      '<p class="help warn-note">Do not write an ID number, password or bank detail here.</p>' +
+      '<p class="err note-err" role="alert" hidden></p>' +
+    '</div>' +
+  '</article>';
+}
+
+function buildChecklist(){
+  var wrap = $('#checklist');
+  wrap.innerHTML = ITEMS.map(docCardHtml).join('');
+  ITEMS.forEach(function(it){ updateCard(it.id); });
+  updateCheckSummary();
+}
+
+function updateCard(id){
+  var card = $('.doc-card[data-id="' + id + '"]');
+  if(!card) return;
+  var it = state.items[id];
+  var st = itemState(id);
+
+  $$('[data-status]', card).forEach(function(b){
+    var on = b.getAttribute('data-status') === it.status;
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+
+  var badge = $('[data-eff]', card);
+  badge.textContent = EFF_TEXT[st.eff];
+  badge.className = 'badge eff eff-' + st.eff;
+  card.classList.toggle('is-overdue', st.eff === 'expired');
+
+  var expIn = $('[data-field="expiry"]', card);
+  if(expIn && document.activeElement !== expIn) expIn.value = it.expiry || '';
+  if(expIn) expIn.classList.remove('invalid');
+
+  var overdueNote = $('[data-overdue-note]', card);
+  if(overdueNote) overdueNote.hidden = st.eff !== 'expired';
+}
+
+function updateCheckSummary(){
+  var coreDone = 0;
+  CORE.forEach(function(it){ if(itemState(it.id).done) coreDone++; });
+  var fundDone = 0;
+  ITEMS.filter(function(i){ return !i.core; }).forEach(function(it){ if(itemState(it.id).done) fundDone++; });
+  $('#checkSummary').textContent = 'Core papers done: ' + coreDone + ' of 6 · Funding papers ready: ' + fundDone + ' of 2';
+}
+
+function showDateError(card, msg){
+  var err = $('.date-err', card);
+  var input = $('[data-field="expiry"]', card);
+  if(err){ err.textContent = msg; err.hidden = false; }
+  if(input) input.classList.add('invalid');
+}
+
+function clearDateError(card){
+  var err = $('.date-err', card);
+  var input = $('[data-field="expiry"]', card);
+  if(err){ err.textContent = ''; err.hidden = true; }
+  if(input) input.classList.remove('invalid');
+}
+
+$('#checklist').addEventListener('click', function(e){
+  var sb = e.target.closest('[data-status]');
+  if(!sb) return;
+  var card = sb.closest('.doc-card');
+  if(!card) return;
+  var id = card.getAttribute('data-id');
+  var status = sb.getAttribute('data-status');
+  var it = state.items[id];
+  if(it.status === status) return;
+  it.status = status;
+  save();
+  updateCard(id);
+  updateCheckSummary();
+  toast('Saved: ' + (status === 'missing' ? 'Missing' : (status === 'have' ? 'Have it' : 'Expiring soon')));
+});
+
+$('#checklist').addEventListener('change', function(e){
+  var t = e.target;
+  if(!t || !t.getAttribute || t.getAttribute('data-field') !== 'expiry') return;
+  var card = t.closest('.doc-card');
+  if(!card) return;
+  var id = card.getAttribute('data-id');
+  var it = state.items[id];
+  var v = t.value == null ? '' : String(t.value).trim();
+
+  if(v && !isValidDate(v)){
+    showDateError(card, 'That date is not real. Use the date picker or type a real day, month and year. The date was not saved.');
+    t.value = it.expiry || '';
+    return;
+  }
+  clearDateError(card);
+  it.expiry = v;
+  if(v && it.status === 'missing') it.status = 'have';
+  save();
+  updateCard(id);
+  updateCheckSummary();
+});
+
+$('#checklist').addEventListener('input', function(e){
+  var t = e.target;
+  if(!t || !t.getAttribute) return;
+  var field = t.getAttribute('data-field');
+  if(field !== 'file' && field !== 'note') return;
+  var card = t.closest('.doc-card');
+  if(!card) return;
+  var id = card.getAttribute('data-id');
+  var it = state.items[id];
+  var val = t.value;
+
+  if(field === 'file'){
+    it.file = val.slice(0, 80);
+    save();
+    return;
+  }
+  var err = $('.note-err', card);
+  if(looksPrivate(val)){
+    if(err){ err.textContent = 'Do not write an ID number, password or bank detail here. This note was not saved.'; err.hidden = false; }
+    return;
+  }
+  if(err){ err.textContent = ''; err.hidden = true; }
+  it.note = val.slice(0, 120);
+  save();
+});
+
+/* =========================================================
+   FUNDING
+   ========================================================= */
+function renderFunding(){
+  var total = FUND_DOCS.length;
+  var readyCount = 0;
+  var rows = FUND_DOCS.map(function(d){
+    var ready = fundReady(d);
+    if(ready) readyCount++;
+    var status = ready ? 'ready' : (d.optional ? 'optional' : 'missing');
+    var pill = ready
+      ? '<span class="pill ready">Ready</span>'
+      : (d.optional ? '<span class="pill optional">Optional</span>' : '<span class="pill missing">Missing</span>');
+    var btn = d.own
+      ? '<button type="button" class="btn btn-small fund-toggle' + (ready ? ' btn-green' : '') + '" data-fund-toggle="' + d.own + '" aria-pressed="' + (ready ? 'true' : 'false') + '">' + (ready ? 'Ready ✓ · tap to change' : 'I have it') + '</button>'
+      : '';
+    var extra = d.optional ? ' <span class="opt">(optional above R80 000)</span>' : '';
+    return '<div class="fund-row" data-fund="' + d.id + '" data-status="' + status + '">' +
+      '<span class="f-ico" aria-hidden="true">' + (ready ? CHECK_SVG : '') + '</span>' +
+      '<div class="fund-main">' +
+        '<div class="fund-title">' + esc(d.title) + extra + ' ' + pill + '</div>' +
+        '<p class="fund-hint">' + esc(d.hint) + '</p>' +
+        btn +
+      '</div>' +
+    '</div>';
+  }).join('');
+
+  $('#fundList').innerHTML = rows;
+  $('#fundReadyCount').textContent = readyCount + ' of ' + total;
+  var left = total - readyCount;
+  var sum;
+  if(left === 0){
+    sum = 'All ' + total + ' documents are ready in your checklist. Take your papers to the fund office. They make the final decision.';
+  } else {
+    sum = left + ' still to prepare. CIPC is optional and only needed above R80 000.';
+  }
+  $('#fundSummaryText').textContent = sum;
+}
+
+$('#fundList').addEventListener('click', function(e){
+  var b = e.target.closest('[data-fund-toggle]');
+  if(!b) return;
+  var key = b.getAttribute('data-fund-toggle');
+  state.fund[key] = !state.fund[key];
+  save();
+  renderFunding();
+  toast(state.fund[key] ? 'Marked as ready.' : 'Marked as missing.');
+});
+
+/* =========================================================
+   REMINDERS
+   ========================================================= */
+function reminderText(id){
+  var it = null;
+  for(var i = 0; i < ITEMS.length; i++){ if(ITEMS[i].id === id){ it = ITEMS[i]; break; } }
+  if(!it) return '';
+  var st = itemState(id);
+  if(!st.expiry) return '';
+  if(st.daysLeft < 0){
+    return 'COMPLY reminder: ' + it.name + ' expired on ' + st.expiry + ' (' + (-st.daysLeft) + ' day' + ((-st.daysLeft) === 1 ? '' : 's') + ' ago). Please check it and renew it. This is information only.';
+  }
+  if(st.daysLeft === 0){
+    return 'COMPLY reminder: ' + it.name + ' expires today, ' + st.expiry + '. Please check it before you open the shop. This is information only.';
+  }
+  return 'COMPLY reminder: ' + it.name + ' expires on ' + st.expiry + ' (' + st.daysLeft + ' day' + (st.daysLeft === 1 ? '' : 's') + ' left). Please check it before the date. This is information only.';
+}
+
+function renderReminders(){
+  var list = [];
+  ITEMS.forEach(function(it){
+    var st = itemState(it.id);
+    if(state.items[it.id].status !== 'missing' && st.expiry && st.daysLeft !== null){
+      list.push({ it:it, st:st });
+    }
+  });
+  list.sort(function(a,b){ return a.st.daysLeft - b.st.daysLeft; });
+
+  var wrap = $('#reminderList');
+  if(!list.length){
+    wrap.innerHTML = '<div class="card empty">' +
+      '<h3>No reminders yet</h3>' +
+      '<p>Reminders come from expiry dates. Open Checklist and add an expiry date to a paper you have. Open COMPLY every week to check.</p>' +
+      '<button type="button" class="btn btn-primary" data-goto="checklist">Open Checklist</button>' +
+      '</div>';
+    return;
+  }
+
+  wrap.innerHTML = list.map(function(x){
+    var st = x.st;
+    var band = bandOf(st.daysLeft);
+    var detail;
+    if(st.daysLeft < 0){
+      detail = 'Expired ' + (-st.daysLeft) + ' day' + ((-st.daysLeft) === 1 ? '' : 's') + ' ago. Counts as not done.';
+    } else if(st.daysLeft === 0){
+      detail = 'Due today. ' + (st.eff === 'expired' ? '' : 'Counts as done for now.');
+    } else {
+      detail = st.daysLeft + ' day' + (st.daysLeft === 1 ? '' : 's') + ' left.' + (st.daysLeft <= 30 ? ' Counts as done for now.' : '');
+    }
+    return '<article class="rem-row" data-item="' + x.it.id + '" data-band="' + band + '">' +
+      '<div class="rem-top"><span class="band-pill band-' + band + '">' + BANDS[band] + '</span><span class="rem-date">' + esc(st.expiry) + '</span></div>' +
+      '<h3 class="rem-name">' + esc(x.it.name) + '</h3>' +
+      '<p class="rem-detail">' + detail + '</p>' +
+      '<button type="button" class="btn btn-small btn-secondary copy-btn" data-copy="' + x.it.id + '">Copy reminder text</button>' +
+      '<p class="rem-copied" hidden></p>' +
+    '</article>';
+  }).join('');
+}
+
+function legacyCopy(text){
+  try{
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.top = '-1000px';
+    ta.style.left = '0';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    var ok = document.execCommand('copy');
+    ta.remove();
+    return !!ok;
+  }catch(e){
+    return false;
+  }
+}
+function copyText(text){
+  return new Promise(function(resolve){
+    try{
+      if(navigator.clipboard && typeof navigator.clipboard.writeText === 'function'){
+        navigator.clipboard.writeText(text).then(function(){ resolve(true); }, function(){ resolve(legacyCopy(text)); });
+        return;
+      }
+    }catch(e){}
+    resolve(legacyCopy(text));
+  });
+}
+
+$('#reminderList').addEventListener('click', function(e){
+  var b = e.target.closest('[data-copy]');
+  if(!b) return;
+  var id = b.getAttribute('data-copy');
+  var text = reminderText(id);
+  var row = b.closest('.rem-row');
+  var out = row ? $('.rem-copied', row) : null;
+  window.COMPLY.lastCopied = text;
+  window.COMPLY.lastCopiedAt = Date.now();
+  copyText(text).then(function(ok){
+    if(out){ out.hidden = false; out.textContent = text; }
+    b.textContent = ok ? 'Copied ✓' : 'Copy this text below';
+    toast(ok ? 'Reminder text copied.' : 'Could not copy. The text is shown below. Press and hold to copy.');
+    setTimeout(function(){ b.textContent = 'Copy reminder text'; }, 2600);
+  });
+});
+
+/* =========================================================
+   SETTINGS + BACKUP + CLEAR
+   ========================================================= */
+function applyLang(){
+  document.body.classList.toggle('hide-sep', state.shop.lang === 'en');
+}
+
+function renderBackupInfo(){
+  var warn = $('#backupWarn');
+  warn.hidden = !!state.lastBackup;
+  $('#lastBackup').textContent = state.lastBackup ? ('Last backup: ' + fmtDateTime(state.lastBackup)) : 'No backup yet.';
+}
+
+function syncSettings(){
+  $('#shopName').value = state.shop.name;
+  $('#municipality').value = state.shop.municipality;
+  $('#phone').value = state.shop.phone;
+  $('#language').value = state.shop.lang;
+  applyLang();
+  renderBackupInfo();
+}
+
+function exportJSON(){
+  state.lastBackup = new Date().toISOString();
+  save();
+  var payload = {
+    app: 'COMPLY',
+    version: STORE_VERSION,
+    exportedAt: new Date().toISOString(),
+    shop: state.shop,
+    items: state.items,
+    fund: state.fund,
+    lastBackup: state.lastBackup
+  };
+  var json = JSON.stringify(payload, null, 2);
+  window.COMPLY.lastExport = json;
+  try{
+    var blob = new Blob([json], { type:'application/json' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'comply-backup-' + todayISO() + '.json';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 3000);
+    toast('Backup file downloaded.');
+  }catch(e){
+    toast('Could not download the file on this phone.');
+  }
+  renderBackupInfo();
+  return payload;
+}
+
+var lastFocus = null;
+function openModal(html){
+  lastFocus = document.activeElement;
+  var box = $('#modalBox');
+  box.innerHTML = html;
+  $('#modal').hidden = false;
+  var first = $('#modalBox button');
+  if(first) first.focus();
+}
+function closeModal(){
+  $('#modal').hidden = true;
+  $('#modalBox').innerHTML = '';
+  if(lastFocus && typeof lastFocus.focus === 'function'){
+    try{ lastFocus.focus(); }catch(e){}
+  }
+  lastFocus = null;
+}
+function clearStep1(){
+  openModal(
+    '<div class="modal-ico warn" aria-hidden="true">!</div>' +
+    '<h2 id="modalTitle">Clear all data?</h2>' +
+    '<p>This deletes your shop details, checklist, funding ticks and reminders on this phone.</p>' +
+    '<p><strong>Export a backup first</strong> so you keep your checklist.</p>' +
+    '<div class="modal-actions">' +
+      '<button type="button" class="btn btn-primary btn-block" id="modalExport">Export JSON first</button>' +
+      '<button type="button" class="btn btn-danger btn-block" id="modalNext">Continue to clear</button>' +
+      '<button type="button" class="btn btn-secondary btn-block" id="modalCancel">Cancel</button>' +
+    '</div>'
+  );
+}
+function clearStep2(){
+  openModal(
+    '<div class="modal-ico danger" aria-hidden="true">!</div>' +
+    '<h2 id="modalTitle">Are you sure?</h2>' +
+    '<p>This is the second confirm. All COMPLY data on this phone will be deleted. It cannot be undone.</p>' +
+    '<div class="modal-actions">' +
+      '<button type="button" class="btn btn-danger btn-block" id="modalConfirm">Yes, clear all data</button>' +
+      '<button type="button" class="btn btn-secondary btn-block" id="modalCancel2">Cancel</button>' +
+    '</div>'
+  );
+}
+function doClear(){
+  try{ localStorage.removeItem(KEY); }catch(e){}
+  state = defaultState();
+  applyLang();
+  buildChecklist();
+  syncSettings();
+  closeModal();
+  switchView('home');
+  toast('All data cleared. COMPLY is ready to start again.');
+}
+
+$('#shopName').addEventListener('input', function(){ state.shop.name = this.value.slice(0, 80); save(); });
+$('#municipality').addEventListener('input', function(){ state.shop.municipality = this.value.slice(0, 80); save(); });
+$('#municipality').addEventListener('blur', function(){
+  if(!this.value.trim()){ this.value = 'Polokwane'; state.shop.municipality = 'Polokwane'; save(); }
+});
+$('#phone').addEventListener('input', function(){ state.shop.phone = this.value.slice(0, 30); save(); });
+$('#language').addEventListener('change', function(){
+  state.shop.lang = this.value === 'en' ? 'en' : 'both';
+  save();
+  applyLang();
+});
+$('#saveShopBtn').addEventListener('click', function(){
+  if(!state.shop.municipality.trim()){ state.shop.municipality = 'Polokwane'; $('#municipality').value = 'Polokwane'; }
+  save();
+  toast('Shop details saved.');
+});
+$('#exportBtn').addEventListener('click', function(){ exportJSON(); });
+$('#clearBtn').addEventListener('click', function(){ clearStep1(); });
+
+$('#modalBox').addEventListener('click', function(e){
+  var b = e.target.closest('button');
+  if(!b) return;
+  var id = b.id;
+  if(id === 'modalCancel' || id === 'modalCancel2') closeModal();
+  else if(id === 'modalNext') clearStep2();
+  else if(id === 'modalExport'){ exportJSON(); clearStep2(); }
+  else if(id === 'modalConfirm') doClear();
+});
+$('#modal').addEventListener('click', function(e){
+  if(e.target === this) closeModal();
+});
+document.addEventListener('keydown', function(e){
+  if(e.key === 'Escape' && !$('#modal').hidden) closeModal();
+});
+
+/* =========================================================
+   NAVIGATION
+   ========================================================= */
+var currentView = 'home';
+
+function renderView(name){
+  if(name === 'home') renderHome();
+  else if(name === 'funding') renderFunding();
+  else if(name === 'reminders') renderReminders();
+  else if(name === 'settings') syncSettings();
+  else if(name === 'checklist'){ updateCheckSummary(); }
+}
+
+function switchView(name){
+  var known = { home:1, checklist:1, funding:1, reminders:1, settings:1 };
+  if(!known[name]) name = 'home';
+  currentView = name;
+  $$('.view').forEach(function(v){ v.hidden = (v.id !== 'view-' + name); });
+  $$('.tab').forEach(function(b){
+    if(b.getAttribute('data-nav') === name) b.setAttribute('aria-current', 'page');
+    else b.removeAttribute('aria-current');
+  });
+  renderView(name);
+  try{ window.scrollTo(0, 0); }catch(e){}
+}
+
+document.addEventListener('click', function(e){
+  var g = e.target.closest ? e.target.closest('[data-goto]') : null;
+  if(g){ switchView(g.getAttribute('data-goto')); return; }
+  var n = e.target.closest ? e.target.closest('[data-nav]') : null;
+  if(n){ switchView(n.getAttribute('data-nav')); return; }
+});
+
+/* Recompute reminders and dates when the app comes back to the screen */
+document.addEventListener('visibilitychange', function(){
+  if(!document.hidden) renderView(currentView);
+});
+
+/* ---------------- public test / debug hook ---------------- */
+window.COMPLY = {
+  KEY: KEY,
+  getState: function(){ return state; },
+  score: score,
+  itemState: itemState,
+  fundReady: fundReady,
+  validateDate: isValidDate,
+  bandOf: bandOf,
+  today: todayISO,
+  reminderText: reminderText,
+  items: ITEMS,
+  fundDocs: FUND_DOCS,
+  lastCopied: '',
+  lastCopiedAt: 0,
+  lastExport: ''
+};
+
+/* ---------------- init ---------------- */
+applyLang();
+buildChecklist();
+syncSettings();
+switchView('home');
+
+})();
+</script>
+</body>
+</html>
